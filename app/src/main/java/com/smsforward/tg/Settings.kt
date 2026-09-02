@@ -10,6 +10,8 @@ object Settings {
     private const val KEY_SIM2 = "sim2_enabled"
     private const val KEY_SIM1_NUMBER = "sim1_number"
     private const val KEY_SIM2_NUMBER = "sim2_number"
+    private const val KEY_SIM1_CHAT_ID = "sim1_chat_id"
+    private const val KEY_SIM2_CHAT_ID = "sim2_chat_id"
 
     // ponytail: default token baked in so it doesn't need typing on every handset —
     // still overridable per-device via the token field.
@@ -23,6 +25,18 @@ object Settings {
     fun isSim2Enabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SIM2, true)
     fun getSim1Number(context: Context): String = prefs(context).getString(KEY_SIM1_NUMBER, "") ?: ""
     fun getSim2Number(context: Context): String = prefs(context).getString(KEY_SIM2_NUMBER, "") ?: ""
+    fun getSim1ChatId(context: Context): String = prefs(context).getString(KEY_SIM1_CHAT_ID, "") ?: ""
+    fun getSim2ChatId(context: Context): String = prefs(context).getString(KEY_SIM2_CHAT_ID, "") ?: ""
+
+    /** Chat id to forward to for a given slot: per-SIM override if set, else the default chat id. */
+    fun chatIdForSlot(context: Context, slot: Int): String {
+        val override = when (slot) {
+            0 -> getSim1ChatId(context)
+            1 -> getSim2ChatId(context)
+            else -> ""
+        }
+        return override.ifBlank { getChatId(context) }
+    }
 
     fun save(
         context: Context,
@@ -31,7 +45,9 @@ object Settings {
         sim1Enabled: Boolean,
         sim2Enabled: Boolean,
         sim1Number: String,
-        sim2Number: String
+        sim2Number: String,
+        sim1ChatId: String,
+        sim2ChatId: String
     ) {
         prefs(context).edit()
             .putString(KEY_TOKEN, token.trim())
@@ -40,6 +56,8 @@ object Settings {
             .putBoolean(KEY_SIM2, sim2Enabled)
             .putString(KEY_SIM1_NUMBER, sim1Number.trim())
             .putString(KEY_SIM2_NUMBER, sim2Number.trim())
+            .putString(KEY_SIM1_CHAT_ID, sim1ChatId.trim())
+            .putString(KEY_SIM2_CHAT_ID, sim2ChatId.trim())
             .apply()
     }
 

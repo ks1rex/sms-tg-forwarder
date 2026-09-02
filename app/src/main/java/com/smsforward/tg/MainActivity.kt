@@ -10,22 +10,33 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
+    private lateinit var chatIdEdit: EditText
+    private lateinit var sim1ChatIdEdit: EditText
+    private lateinit var sim2ChatIdEdit: EditText
+    private lateinit var tokenEdit: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val tokenEdit = findViewById<EditText>(R.id.tokenEdit)
-        val chatIdEdit = findViewById<EditText>(R.id.chatIdEdit)
+        tokenEdit = findViewById(R.id.tokenEdit)
+        chatIdEdit = findViewById(R.id.chatIdEdit)
         val sim1Check = findViewById<CheckBox>(R.id.sim1Check)
         val sim2Check = findViewById<CheckBox>(R.id.sim2Check)
         val sim1NumberEdit = findViewById<EditText>(R.id.sim1NumberEdit)
         val sim2NumberEdit = findViewById<EditText>(R.id.sim2NumberEdit)
+        sim1ChatIdEdit = findViewById(R.id.sim1ChatIdEdit)
+        sim2ChatIdEdit = findViewById(R.id.sim2ChatIdEdit)
         val saveButton = findViewById<Button>(R.id.saveButton)
+        val testButton = findViewById<Button>(R.id.testButton)
         statusText = findViewById(R.id.statusText)
 
         tokenEdit.setText(Settings.getToken(this))
@@ -34,6 +45,8 @@ class MainActivity : AppCompatActivity() {
         sim2Check.isChecked = Settings.isSim2Enabled(this)
         sim1NumberEdit.setText(Settings.getSim1Number(this))
         sim2NumberEdit.setText(Settings.getSim2Number(this))
+        sim1ChatIdEdit.setText(Settings.getSim1ChatId(this))
+        sim2ChatIdEdit.setText(Settings.getSim2ChatId(this))
 
         val neededPermissions = arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_PHONE_STATE)
             .filter { ActivityCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
@@ -49,13 +62,37 @@ class MainActivity : AppCompatActivity() {
                 sim1Check.isChecked,
                 sim2Check.isChecked,
                 sim1NumberEdit.text.toString(),
-                sim2NumberEdit.text.toString()
+                sim2NumberEdit.text.toString(),
+                sim1ChatIdEdit.text.toString(),
+                sim2ChatIdEdit.text.toString()
             )
             Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
             updateStatus()
         }
 
+        testButton.setOnClickListener { sendTestMessage() }
+
         updateStatus()
+    }
+
+    private fun sendTestMessage() {
+        val token = tokenEdit.text.toString().trim()
+        val chatId = chatIdEdit.text.toString().trim()
+        if (token.isEmpty() || chatId.isEmpty()) {
+            Toast.makeText(this, "Заполни токен и канал по умолчанию", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(this, "Отправляю...", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                TelegramClient.sendMessage(token, chatId, "✅ Тест связи с этого устройства прошёл")
+            }
+            Toast.makeText(
+                this@MainActivity,
+                if (ok) "Отправлено, проверь Telegram" else "Не отправилось — проверь токен/канал/интернет",
+                Toast.LENGTH_LONG
+            ).show()
+        }
     }
 
     private fun updateStatus() {

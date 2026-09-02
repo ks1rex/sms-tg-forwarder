@@ -12,7 +12,7 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val timestamp = inputData.getLong(KEY_TIMESTAMP, System.currentTimeMillis())
 
         val token = Settings.getToken(applicationContext)
-        val chatId = Settings.getChatId(applicationContext)
+        val chatId = inputData.getString(KEY_CHAT_ID)?.ifBlank { null } ?: Settings.getChatId(applicationContext)
         if (token.isEmpty() || chatId.isEmpty()) return Result.failure()
 
         val text = formatForwardedMessage(sender, toLabel, body, timestamp)
@@ -23,6 +23,7 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
     companion object {
         const val KEY_SENDER = "sender"
         const val KEY_TO_LABEL = "to_label"
+        const val KEY_CHAT_ID = "chat_id"
         const val KEY_BODY = "body"
         const val KEY_TIMESTAMP = "timestamp"
     }

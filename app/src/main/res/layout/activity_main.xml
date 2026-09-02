@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
     android:orientation="vertical"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:padding="16dp">
 
     <TextView
@@ -21,7 +25,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Канал/чат для этого устройства (@username или chat id):" />
+        android:text="Канал по умолчанию (@username или chat id):" />
 
     <EditText
         android:id="@+id/chatIdEdit"
@@ -34,7 +38,7 @@
         android:id="@+id/sim1Check"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:checked="true"
         android:text="Пересылать с SIM 1" />
 
@@ -45,11 +49,18 @@
         android:inputType="phone"
         android:hint="Номер SIM 1 (если телефон сам его не знает)" />
 
+    <EditText
+        android:id="@+id/sim1ChatIdEdit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:hint="Канал для SIM 1 (пусто = канал по умолчанию)" />
+
     <CheckBox
         android:id="@+id/sim2Check"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         android:checked="true"
         android:text="Пересылать с SIM 2" />
 
@@ -60,12 +71,26 @@
         android:inputType="phone"
         android:hint="Номер SIM 2 (если телефон сам его не знает)" />
 
+    <EditText
+        android:id="@+id/sim2ChatIdEdit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:hint="Канал для SIM 2 (пусто = канал по умолчанию)" />
+
     <Button
         android:id="@+id/saveButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:text="Сохранить" />
+
+    <Button
+        android:id="@+id/testButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Тест: отправить пробное сообщение" />
 
     <TextView
         android:id="@+id/statusText"
@@ -75,3 +100,4 @@
         android:text="" />
 
 </LinearLayout>
+</ScrollView>
