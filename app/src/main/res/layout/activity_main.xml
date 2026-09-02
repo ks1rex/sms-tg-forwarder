@@ -30,6 +30,21 @@
         android:inputType="text"
         android:hint="@my_channel или -1001234567890" />
 
+    <CheckBox
+        android:id="@+id/sim1Check"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:checked="true"
+        android:text="Пересылать с SIM 1" />
+
+    <CheckBox
+        android:id="@+id/sim2Check"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checked="true"
+        android:text="Пересылать с SIM 2" />
+
     <Button
         android:id="@+id/saveButton"
         android:layout_width="match_parent"
