@@ -84,12 +84,13 @@ class MainActivity : AppCompatActivity() {
         }
         Toast.makeText(this, "Отправляю...", Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                TelegramClient.sendMessage(token, chatId, "✅ Тест связи с этого устройства прошёл")
+            val (ok, reason) = withContext(Dispatchers.IO) {
+                TelegramClient.sendMessageVerbose(token, chatId, "✅ Тест связи с этого устройства прошёл")
             }
+            statusText.text = if (ok) "Тест: отправлено, проверь Telegram" else "Тест: ошибка — $reason"
             Toast.makeText(
                 this@MainActivity,
-                if (ok) "Отправлено, проверь Telegram" else "Не отправилось — проверь токен/канал/интернет",
+                if (ok) "Отправлено, проверь Telegram" else "Ошибка: $reason",
                 Toast.LENGTH_LONG
             ).show()
         }
