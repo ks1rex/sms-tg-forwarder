@@ -15,8 +15,9 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val chatId = inputData.getString(KEY_CHAT_ID)?.ifBlank { null } ?: Settings.getChatId(applicationContext)
         if (token.isEmpty() || chatId.isEmpty()) return Result.failure()
 
+        val relayUrl = Settings.getRelayUrl(applicationContext)
         val text = formatForwardedMessage(sender, toLabel, body, timestamp)
-        val ok = TelegramClient.sendMessage(token, chatId, text)
+        val ok = TelegramClient.sendMessage(token, chatId, text, relayUrl)
         return if (ok) Result.success() else Result.retry()
     }
 

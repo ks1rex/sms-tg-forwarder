@@ -12,13 +12,17 @@ object Settings {
     private const val KEY_SIM2_NUMBER = "sim2_number"
     private const val KEY_SIM1_CHAT_ID = "sim1_chat_id"
     private const val KEY_SIM2_CHAT_ID = "sim2_chat_id"
+    private const val KEY_RELAY_URL = "relay_url"
 
-    // ponytail: default token baked in so it doesn't need typing on every handset —
-    // still overridable per-device via the token field.
+    // ponytail: default token/relay baked in so nothing needs typing on every handset —
+    // both still overridable per-device via their fields.
     private const val DEFAULT_TOKEN = "8379905858:AAEZCKwzDbObWdDSoItMB1lQhRWwlpiUksE"
+    private const val DEFAULT_RELAY_URL = "https://shrill-cloud-3dad.novyrusshian1.workers.dev/"
 
     fun getToken(context: Context): String = prefs(context).getString(KEY_TOKEN, DEFAULT_TOKEN) ?: DEFAULT_TOKEN
     fun getChatId(context: Context): String = prefs(context).getString(KEY_CHAT_ID, "") ?: ""
+    fun getRelayUrl(context: Context): String =
+        prefs(context).getString(KEY_RELAY_URL, DEFAULT_RELAY_URL) ?: DEFAULT_RELAY_URL
 
     // ponytail: only two slots handled — no field device has more than 2 SIMs
     fun isSim1Enabled(context: Context): Boolean = prefs(context).getBoolean(KEY_SIM1, true)
@@ -47,7 +51,8 @@ object Settings {
         sim1Number: String,
         sim2Number: String,
         sim1ChatId: String,
-        sim2ChatId: String
+        sim2ChatId: String,
+        relayUrl: String
     ) {
         prefs(context).edit()
             .putString(KEY_TOKEN, token.trim())
@@ -58,6 +63,7 @@ object Settings {
             .putString(KEY_SIM2_NUMBER, sim2Number.trim())
             .putString(KEY_SIM1_CHAT_ID, sim1ChatId.trim())
             .putString(KEY_SIM2_CHAT_ID, sim2ChatId.trim())
+            .putString(KEY_RELAY_URL, relayUrl.trim())
             .apply()
     }
 
