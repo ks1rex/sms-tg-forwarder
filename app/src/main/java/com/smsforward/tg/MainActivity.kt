@@ -19,21 +19,27 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
     private lateinit var chatIdEdit: EditText
+    private lateinit var sim1Check: CheckBox
+    private lateinit var sim2Check: CheckBox
+    private lateinit var sim1NumberEdit: EditText
+    private lateinit var sim2NumberEdit: EditText
     private lateinit var sim1ChatIdEdit: EditText
     private lateinit var sim2ChatIdEdit: EditText
+    private lateinit var saveButton: Button
+    private var isEditing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         chatIdEdit = findViewById(R.id.chatIdEdit)
-        val sim1Check = findViewById<CheckBox>(R.id.sim1Check)
-        val sim2Check = findViewById<CheckBox>(R.id.sim2Check)
-        val sim1NumberEdit = findViewById<EditText>(R.id.sim1NumberEdit)
-        val sim2NumberEdit = findViewById<EditText>(R.id.sim2NumberEdit)
+        sim1Check = findViewById(R.id.sim1Check)
+        sim2Check = findViewById(R.id.sim2Check)
+        sim1NumberEdit = findViewById(R.id.sim1NumberEdit)
+        sim2NumberEdit = findViewById(R.id.sim2NumberEdit)
         sim1ChatIdEdit = findViewById(R.id.sim1ChatIdEdit)
         sim2ChatIdEdit = findViewById(R.id.sim2ChatIdEdit)
-        val saveButton = findViewById<Button>(R.id.saveButton)
+        saveButton = findViewById(R.id.saveButton)
         val testButton = findViewById<Button>(R.id.testButton)
         statusText = findViewById(R.id.statusText)
 
@@ -52,23 +58,39 @@ class MainActivity : AppCompatActivity() {
         }
 
         saveButton.setOnClickListener {
-            Settings.save(
-                this,
-                chatIdEdit.text.toString(),
-                sim1Check.isChecked,
-                sim2Check.isChecked,
-                sim1NumberEdit.text.toString(),
-                sim2NumberEdit.text.toString(),
-                sim1ChatIdEdit.text.toString(),
-                sim2ChatIdEdit.text.toString()
-            )
-            Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
+            if (isEditing) {
+                Settings.save(
+                    this,
+                    chatIdEdit.text.toString(),
+                    sim1Check.isChecked,
+                    sim2Check.isChecked,
+                    sim1NumberEdit.text.toString(),
+                    sim2NumberEdit.text.toString(),
+                    sim1ChatIdEdit.text.toString(),
+                    sim2ChatIdEdit.text.toString()
+                )
+                Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
+                setEditing(false)
+            } else {
+                setEditing(true)
+            }
             updateStatus()
         }
 
         testButton.setOnClickListener { sendTestMessage() }
 
+        setEditing(!Settings.hasSavedOnce(this))
         updateStatus()
+    }
+
+    private fun setEditing(editing: Boolean) {
+        isEditing = editing
+        for (field in listOf(chatIdEdit, sim1NumberEdit, sim2NumberEdit, sim1ChatIdEdit, sim2ChatIdEdit)) {
+            field.isEnabled = editing
+        }
+        sim1Check.isEnabled = editing
+        sim2Check.isEnabled = editing
+        saveButton.text = if (editing) "Сохранить" else "Редактировать"
     }
 
     private fun sendTestMessage() {
