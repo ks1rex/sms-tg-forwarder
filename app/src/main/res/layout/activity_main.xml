@@ -12,19 +12,6 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Токен бота:" />
-
-    <EditText
-        android:id="@+id/tokenEdit"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:inputType="text"
-        android:hint="123456789:AAH..." />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
         android:text="Канал по умолчанию (@username или chat id):" />
 
     <EditText
@@ -77,19 +64,6 @@
         android:layout_height="wrap_content"
         android:inputType="text"
         android:hint="Канал для SIM 2 (пусто = канал по умолчанию)" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="URL релея (обход блокировки, пусто = напрямую):" />
-
-    <EditText
-        android:id="@+id/relayUrlEdit"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:inputType="textUri"
-        android:hint="https://sms-relay.xxx.workers.dev/" />
 
     <Button
         android:id="@+id/saveButton"
