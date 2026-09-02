@@ -36,7 +36,6 @@ class SmsReceiver : BroadcastReceiver() {
             else -> ""
         }
         val toLabel = resolveSimLabel(context, subscriptionId, slot, manualNumber)
-        val chatId = Settings.chatIdForSlot(context, slot)
         val sender = messages[0].originatingAddress ?: "unknown"
         val body = messages.joinToString(separator = "") { it.messageBody ?: "" }
         val timestamp = messages[0].timestampMillis
@@ -44,7 +43,7 @@ class SmsReceiver : BroadcastReceiver() {
         val data = Data.Builder()
             .putString(ForwardWorker.KEY_SENDER, sender)
             .putString(ForwardWorker.KEY_TO_LABEL, toLabel)
-            .putString(ForwardWorker.KEY_CHAT_ID, chatId)
+            .putInt(ForwardWorker.KEY_SLOT, slot)
             .putString(ForwardWorker.KEY_BODY, body)
             .putLong(ForwardWorker.KEY_TIMESTAMP, timestamp)
             .build()

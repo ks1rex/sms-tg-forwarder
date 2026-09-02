@@ -18,7 +18,6 @@ import kotlinx.coroutines.withContext
 class MainActivity : AppCompatActivity() {
 
     private lateinit var statusText: TextView
-    private lateinit var chatIdEdit: EditText
     private lateinit var sim1Check: CheckBox
     private lateinit var sim2Check: CheckBox
     private lateinit var sim1NumberEdit: EditText
@@ -32,7 +31,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        chatIdEdit = findViewById(R.id.chatIdEdit)
         sim1Check = findViewById(R.id.sim1Check)
         sim2Check = findViewById(R.id.sim2Check)
         sim1NumberEdit = findViewById(R.id.sim1NumberEdit)
@@ -43,7 +41,6 @@ class MainActivity : AppCompatActivity() {
         val testButton = findViewById<Button>(R.id.testButton)
         statusText = findViewById(R.id.statusText)
 
-        chatIdEdit.setText(Settings.getChatId(this))
         sim1Check.isChecked = Settings.isSim1Enabled(this)
         sim2Check.isChecked = Settings.isSim2Enabled(this)
         sim1NumberEdit.setText(Settings.getSim1Number(this))
@@ -61,7 +58,6 @@ class MainActivity : AppCompatActivity() {
             if (isEditing) {
                 Settings.save(
                     this,
-                    chatIdEdit.text.toString(),
                     sim1Check.isChecked,
                     sim2Check.isChecked,
                     sim1NumberEdit.text.toString(),
@@ -69,7 +65,7 @@ class MainActivity : AppCompatActivity() {
                     sim1ChatIdEdit.text.toString(),
                     sim2ChatIdEdit.text.toString()
                 )
-                Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Сохранено", Toast.LENGTH_SHORT).show()
                 setEditing(false)
             } else {
                 setEditing(true)
@@ -77,7 +73,7 @@ class MainActivity : AppCompatActivity() {
             updateStatus()
         }
 
-        testButton.setOnClickListener { sendTestMessage() }
+        testButton.setOnClickListener { runCheck() }
 
         setEditing(!Settings.hasSavedOnce(this))
         updateStatus()
@@ -85,7 +81,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setEditing(editing: Boolean) {
         isEditing = editing
-        for (field in listOf(chatIdEdit, sim1NumberEdit, sim2NumberEdit, sim1ChatIdEdit, sim2ChatIdEdit)) {
+        for (field in listOf(sim1NumberEdit, sim2NumberEdit, sim1ChatIdEdit, sim2ChatIdEdit)) {
             field.isEnabled = editing
         }
         sim1Check.isEnabled = editing
@@ -93,39 +89,20 @@ class MainActivity : AppCompatActivity() {
         saveButton.text = if (editing) "Сохранить" else "Редактировать"
     }
 
-    private fun sendTestMessage() {
-        val chatId = chatIdEdit.text.toString().trim()
-        if (chatId.isEmpty()) {
-            Toast.makeText(this, "Заполни канал по умолчанию", Toast.LENGTH_SHORT).show()
-            return
-        }
-        Toast.makeText(this, "Отправляю...", Toast.LENGTH_SHORT).show()
+    private fun runCheck() {
+        Toast.makeText(this, "Проверка...", Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             val (ok, reason) = withContext(Dispatchers.IO) {
-                TelegramClient.sendMessageVerbose(
-                    Settings.TOKEN,
-                    chatId,
-                    "✅ Тест связи с этого устройства прошёл",
-                    Settings.RELAY_URL
-                )
+                TelegramClient.sendMessageVerbose(Settings.TOKEN, Settings.DEFAULT_CHAT_ID, "✅ Проверка связи", Settings.RELAY_URL)
             }
-            statusText.text = if (ok) "Тест: отправлено, проверь Telegram" else "Тест: ошибка — $reason"
-            Toast.makeText(
-                this@MainActivity,
-                if (ok) "Отправлено, проверь Telegram" else "Ошибка: $reason",
-                Toast.LENGTH_LONG
-            ).show()
+            statusText.text = if (ok) "Проверка: OK" else "Проверка: ошибка — $reason"
+            Toast.makeText(this@MainActivity, if (ok) "OK" else "Ошибка: $reason", Toast.LENGTH_LONG).show()
         }
     }
 
     private fun updateStatus() {
         val permissionOk = ActivityCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==
             PackageManager.PERMISSION_GRANTED
-        val configured = Settings.isConfigured(this)
-        statusText.text = when {
-            !permissionOk -> "Нет разрешения на приём SMS"
-            !configured -> "Настройки не заполнены"
-            else -> "Готово: входящие SMS пересылаются в канал"
-        }
+        statusText.text = if (permissionOk) "Активно" else "Нет разрешения"
     }
 }

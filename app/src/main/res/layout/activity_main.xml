@@ -9,23 +9,10 @@
     android:layout_height="wrap_content"
     android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Канал по умолчанию (@username или chat id):" />
-
-    <EditText
-        android:id="@+id/chatIdEdit"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:inputType="text"
-        android:hint="@my_channel или -1001234567890" />
-
     <CheckBox
         android:id="@+id/sim1Check"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
         android:checked="true"
         android:text="Пересылать с SIM 1" />
 
@@ -41,7 +28,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:inputType="text"
-        android:hint="Канал для SIM 1 (пусто = канал по умолчанию)" />
+        android:hint="Укажи доп. канал, чтобы SMS с этой SIM летели ещё и туда" />
 
     <CheckBox
         android:id="@+id/sim2Check"
@@ -63,7 +50,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:inputType="text"
-        android:hint="Канал для SIM 2 (пусто = канал по умолчанию)" />
+        android:hint="Укажи доп. канал, чтобы SMS с этой SIM летели ещё и туда" />
 
     <Button
         android:id="@+id/saveButton"
@@ -77,7 +64,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="Тест: отправить пробное сообщение" />
+        android:text="Проверка" />
 
     <TextView
         android:id="@+id/statusText"

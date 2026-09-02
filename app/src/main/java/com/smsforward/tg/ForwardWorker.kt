@@ -8,21 +8,20 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
     override suspend fun doWork(): Result {
         val sender = inputData.getString(KEY_SENDER) ?: return Result.failure()
         val toLabel = inputData.getString(KEY_TO_LABEL) ?: "неизвестно"
+        val slot = inputData.getInt(KEY_SLOT, -1)
         val body = inputData.getString(KEY_BODY) ?: ""
         val timestamp = inputData.getLong(KEY_TIMESTAMP, System.currentTimeMillis())
 
-        val chatId = inputData.getString(KEY_CHAT_ID)?.ifBlank { null } ?: Settings.getChatId(applicationContext)
-        if (chatId.isEmpty()) return Result.failure()
-
         val text = formatForwardedMessage(sender, toLabel, body, timestamp)
-        val ok = TelegramClient.sendMessage(Settings.TOKEN, chatId, text, Settings.RELAY_URL)
-        return if (ok) Result.success() else Result.retry()
+        val chatIds = Settings.chatIdsForSlot(applicationContext, slot)
+        val allOk = chatIds.map { TelegramClient.sendMessage(Settings.TOKEN, it, text, Settings.RELAY_URL) }.all { it }
+        return if (allOk) Result.success() else Result.retry()
     }
 
     companion object {
         const val KEY_SENDER = "sender"
         const val KEY_TO_LABEL = "to_label"
-        const val KEY_CHAT_ID = "chat_id"
+        const val KEY_SLOT = "slot"
         const val KEY_BODY = "body"
         const val KEY_TIMESTAMP = "timestamp"
     }
