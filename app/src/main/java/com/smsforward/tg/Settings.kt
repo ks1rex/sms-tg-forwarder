@@ -11,7 +11,11 @@ object Settings {
     private const val KEY_SIM1_NUMBER = "sim1_number"
     private const val KEY_SIM2_NUMBER = "sim2_number"
 
-    fun getToken(context: Context): String = prefs(context).getString(KEY_TOKEN, "") ?: ""
+    // ponytail: default token baked in so it doesn't need typing on every handset —
+    // still overridable per-device via the token field.
+    private const val DEFAULT_TOKEN = "8379905858:AAEZCKwzDbObWdDSoItMB1lQhRWwlpiUksE"
+
+    fun getToken(context: Context): String = prefs(context).getString(KEY_TOKEN, DEFAULT_TOKEN) ?: DEFAULT_TOKEN
     fun getChatId(context: Context): String = prefs(context).getString(KEY_CHAT_ID, "") ?: ""
 
     // ponytail: only two slots handled — no field device has more than 2 SIMs
