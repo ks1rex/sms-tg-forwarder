@@ -21,14 +21,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Chat ID канала:" />
+        android:text="Канал/чат для этого устройства (@username или chat id):" />
 
     <EditText
         android:id="@+id/chatIdEdit"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:inputType="text"
-        android:hint="-1001234567890" />
+        android:hint="@my_channel или -1001234567890" />
 
     <Button
         android:id="@+id/saveButton"
