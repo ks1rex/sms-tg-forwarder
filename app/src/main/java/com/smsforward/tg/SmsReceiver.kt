@@ -30,7 +30,12 @@ class SmsReceiver : BroadcastReceiver() {
         }
         if (!allowed) return
 
-        val toLabel = resolveSimLabel(context, subscriptionId, slot)
+        val manualNumber = when (slot) {
+            0 -> Settings.getSim1Number(context)
+            1 -> Settings.getSim2Number(context)
+            else -> ""
+        }
+        val toLabel = resolveSimLabel(context, subscriptionId, slot, manualNumber)
         val sender = messages[0].originatingAddress ?: "unknown"
         val body = messages.joinToString(separator = "") { it.messageBody ?: "" }
         val timestamp = messages[0].timestampMillis

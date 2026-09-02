@@ -38,12 +38,27 @@
         android:checked="true"
         android:text="Пересылать с SIM 1" />
 
+    <EditText
+        android:id="@+id/sim1NumberEdit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="phone"
+        android:hint="Номер SIM 1 (если телефон сам его не знает)" />
+
     <CheckBox
         android:id="@+id/sim2Check"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:checked="true"
         android:text="Пересылать с SIM 2" />
+
+    <EditText
+        android:id="@+id/sim2NumberEdit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="phone"
+        android:hint="Номер SIM 2 (если телефон сам его не знает)" />
 
     <Button
         android:id="@+id/saveButton"

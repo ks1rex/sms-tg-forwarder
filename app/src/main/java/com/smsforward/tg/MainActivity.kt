@@ -23,6 +23,8 @@ class MainActivity : AppCompatActivity() {
         val chatIdEdit = findViewById<EditText>(R.id.chatIdEdit)
         val sim1Check = findViewById<CheckBox>(R.id.sim1Check)
         val sim2Check = findViewById<CheckBox>(R.id.sim2Check)
+        val sim1NumberEdit = findViewById<EditText>(R.id.sim1NumberEdit)
+        val sim2NumberEdit = findViewById<EditText>(R.id.sim2NumberEdit)
         val saveButton = findViewById<Button>(R.id.saveButton)
         statusText = findViewById(R.id.statusText)
 
@@ -30,6 +32,8 @@ class MainActivity : AppCompatActivity() {
         chatIdEdit.setText(Settings.getChatId(this))
         sim1Check.isChecked = Settings.isSim1Enabled(this)
         sim2Check.isChecked = Settings.isSim2Enabled(this)
+        sim1NumberEdit.setText(Settings.getSim1Number(this))
+        sim2NumberEdit.setText(Settings.getSim2Number(this))
 
         val neededPermissions = arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_PHONE_STATE)
             .filter { ActivityCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
@@ -43,7 +47,9 @@ class MainActivity : AppCompatActivity() {
                 tokenEdit.text.toString(),
                 chatIdEdit.text.toString(),
                 sim1Check.isChecked,
-                sim2Check.isChecked
+                sim2Check.isChecked,
+                sim1NumberEdit.text.toString(),
+                sim2NumberEdit.text.toString()
             )
             Toast.makeText(this, "Настройки сохранены", Toast.LENGTH_SHORT).show()
             updateStatus()
