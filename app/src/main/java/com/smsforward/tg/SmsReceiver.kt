@@ -21,15 +21,8 @@ class SmsReceiver : BroadcastReceiver() {
         val subscriptionId = intent.getIntExtra(SubscriptionManager.EXTRA_SUBSCRIPTION_INDEX, -1)
         val slot = resolveSimSlot(context, subscriptionId)
 
-        val slot1Enabled = Settings.isSim1Enabled(context)
-        val slot2Enabled = Settings.isSim2Enabled(context)
-        val allowed = when (slot) {
-            0 -> slot1Enabled
-            1 -> slot2Enabled
-            else -> true // unknown slot (single-SIM phone or unresolvable) — don't drop the message
-        }
-        if (!allowed) return
-
+        // "Пересылать с SIM N" only gates that SIM's extra channel — the default channel
+        // always gets every SMS from every SIM regardless of this toggle.
         val manualNumber = when (slot) {
             0 -> Settings.getSim1Number(context)
             1 -> Settings.getSim2Number(context)

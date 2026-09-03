@@ -13,10 +13,9 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         val timestamp = inputData.getLong(KEY_TIMESTAMP, System.currentTimeMillis())
 
         val text = formatForwardedMessage(sender, toLabel, body, timestamp)
+        // ponytail: no retries — a failed send just fails, it never re-fires to a chat that already got it.
         val ok = TelegramClient.sendMessage(Settings.TOKEN, chatId, text, Settings.RELAY_URL)
-        if (ok) return Result.success()
-        // ponytail: cap retries — a permanently broken chat id (typo, bot kicked) shouldn't retry forever.
-        return if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+        return if (ok) Result.success() else Result.failure()
     }
 
     companion object {
@@ -25,6 +24,5 @@ class ForwardWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         const val KEY_CHAT_ID = "chat_id"
         const val KEY_BODY = "body"
         const val KEY_TIMESTAMP = "timestamp"
-        private const val MAX_ATTEMPTS = 6
     }
 }

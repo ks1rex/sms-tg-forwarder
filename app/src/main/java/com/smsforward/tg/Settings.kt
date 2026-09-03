@@ -26,14 +26,22 @@ object Settings {
     fun getSim1ChatId(context: Context): String = prefs(context).getString(KEY_SIM1_CHAT_ID, "") ?: ""
     fun getSim2ChatId(context: Context): String = prefs(context).getString(KEY_SIM2_CHAT_ID, "") ?: ""
 
-    /** Always includes the default chat; adds the per-SIM override too if one is set for this slot. */
+    /**
+     * Always includes the default chat, unconditionally — the SIM enable toggle never blocks it.
+     * Adds the per-SIM override too, but only when that SIM's toggle is on and an override is set.
+     */
     fun chatIdsForSlot(context: Context, slot: Int): List<String> {
+        val enabled = when (slot) {
+            0 -> isSim1Enabled(context)
+            1 -> isSim2Enabled(context)
+            else -> true
+        }
         val override = when (slot) {
             0 -> getSim1ChatId(context)
             1 -> getSim2ChatId(context)
             else -> ""
         }
-        return if (override.isNotBlank() && override != DEFAULT_CHAT_ID) {
+        return if (enabled && override.isNotBlank() && override != DEFAULT_CHAT_ID) {
             listOf(DEFAULT_CHAT_ID, override)
         } else {
             listOf(DEFAULT_CHAT_ID)
