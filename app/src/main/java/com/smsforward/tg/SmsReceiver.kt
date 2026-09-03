@@ -34,12 +34,14 @@ class SmsReceiver : BroadcastReceiver() {
         val timestamp = messages[0].timestampMillis
 
         // One work item per destination chat — a failure/retry on one channel must not
-        // re-send an already-delivered message to the others.
+        // re-send an already-delivered message to the others. Only the default channel
+        // retries until delivered; the extra per-SIM channel gets a single attempt.
         for (chatId in Settings.chatIdsForSlot(context, slot)) {
             val data = Data.Builder()
                 .putString(ForwardWorker.KEY_SENDER, sender)
                 .putString(ForwardWorker.KEY_TO_LABEL, toLabel)
                 .putString(ForwardWorker.KEY_CHAT_ID, chatId)
+                .putBoolean(ForwardWorker.KEY_IS_DEFAULT, chatId == Settings.DEFAULT_CHAT_ID)
                 .putString(ForwardWorker.KEY_BODY, body)
                 .putLong(ForwardWorker.KEY_TIMESTAMP, timestamp)
                 .build()
