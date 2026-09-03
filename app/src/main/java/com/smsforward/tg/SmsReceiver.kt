@@ -40,23 +40,27 @@ class SmsReceiver : BroadcastReceiver() {
         val body = messages.joinToString(separator = "") { it.messageBody ?: "" }
         val timestamp = messages[0].timestampMillis
 
-        val data = Data.Builder()
-            .putString(ForwardWorker.KEY_SENDER, sender)
-            .putString(ForwardWorker.KEY_TO_LABEL, toLabel)
-            .putInt(ForwardWorker.KEY_SLOT, slot)
-            .putString(ForwardWorker.KEY_BODY, body)
-            .putLong(ForwardWorker.KEY_TIMESTAMP, timestamp)
-            .build()
+        // One work item per destination chat — a failure/retry on one channel must not
+        // re-send an already-delivered message to the others.
+        for (chatId in Settings.chatIdsForSlot(context, slot)) {
+            val data = Data.Builder()
+                .putString(ForwardWorker.KEY_SENDER, sender)
+                .putString(ForwardWorker.KEY_TO_LABEL, toLabel)
+                .putString(ForwardWorker.KEY_CHAT_ID, chatId)
+                .putString(ForwardWorker.KEY_BODY, body)
+                .putLong(ForwardWorker.KEY_TIMESTAMP, timestamp)
+                .build()
 
-        val request = OneTimeWorkRequestBuilder<ForwardWorker>()
-            .setInputData(data)
-            .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-            .build()
+            val request = OneTimeWorkRequestBuilder<ForwardWorker>()
+                .setInputData(data)
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build()
 
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            "forward_${timestamp}_$sender",
-            ExistingWorkPolicy.KEEP,
-            request
-        )
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "forward_${timestamp}_${sender}_$chatId",
+                ExistingWorkPolicy.KEEP,
+                request
+            )
+        }
     }
 }
