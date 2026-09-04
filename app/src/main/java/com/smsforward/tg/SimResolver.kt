@@ -23,10 +23,12 @@ fun resolveSimSlot(context: Context, subscriptionId: Int): Int {
 }
 
 /**
- * The receiving SIM's own phone number. Falls back to [manualNumber] (set by the user in
- * Settings) if the carrier doesn't expose it, then to a "SIM N" label if even that is empty.
+ * The user-entered [manualNumber] (nickname) wins when set. Falls back to the carrier-reported
+ * SIM number, then to a "SIM N" label if even that is empty.
  */
 fun resolveSimLabel(context: Context, subscriptionId: Int, slotIndex: Int, manualNumber: String): String {
+    if (manualNumber.isNotBlank()) return manualNumber
+
     if (ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
         == PackageManager.PERMISSION_GRANTED && subscriptionId >= 0
     ) {
@@ -40,6 +42,5 @@ fun resolveSimLabel(context: Context, subscriptionId: Int, slotIndex: Int, manua
             // fall through
         }
     }
-    if (manualNumber.isNotBlank()) return manualNumber
     return if (slotIndex >= 0) "SIM ${slotIndex + 1}" else "неизвестно"
 }
