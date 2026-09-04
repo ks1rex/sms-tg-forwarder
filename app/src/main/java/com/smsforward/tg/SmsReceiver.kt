@@ -8,7 +8,6 @@ import android.telephony.SubscriptionManager
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 
 class SmsReceiver : BroadcastReceiver() {
@@ -46,9 +45,11 @@ class SmsReceiver : BroadcastReceiver() {
                 .putLong(ForwardWorker.KEY_TIMESTAMP, timestamp)
                 .build()
 
+            // ponytail: no setExpedited() — on API<31 that requires getForegroundInfo(),
+            // which crashes the app (default impl throws) without a foreground notification,
+            // and a visible notification would defeat the point of a hidden forwarder.
             val request = OneTimeWorkRequestBuilder<ForwardWorker>()
                 .setInputData(data)
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build()
 
             WorkManager.getInstance(context).enqueueUniqueWork(
