@@ -15,7 +15,7 @@ object Settings {
     // ponytail: hardcoded, not user-editable — same bot/relay/default channel on every handset,
     // change here and rebuild if they ever need to change.
     const val TOKEN = "8379905858:AAEZCKwzDbObWdDSoItMB1lQhRWwlpiUksE"
-    const val RELAY_URL = "https://shrill-cloud-3dad.novyrusshian1.workers.dev/"
+    const val RELAY_URL = "https://tg-check-1ef3ea79.netlify.app/.netlify/functions/worker"
     const val DEFAULT_CHAT_ID = "-1004298180257"
 
     // ponytail: only two slots handled — no field device has more than 2 SIMs
